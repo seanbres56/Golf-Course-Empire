@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golf Course Empire</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101b16;color:white;font-family:Arial,sans-serif}
+button{cursor:pointer;font:inherit}
+.hidden{display:none!important}
+.screen{min-height:100vh}
+.hero{
+ min-height:100vh;
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;padding:25px;
+ background:
+ linear-gradient(#07150b88,#07150be8),
+ url("https://images.unsplash.com/photo-1600320254374-ce2d293c324e?w=2000") center/cover;
+}
+.logo{font-family:Georgia,serif;font-size:clamp(42px,8vw,88px);letter-spacing:5px}
+.subtitle{letter-spacing:5px;color:#d7c58b;margin:15px 0 40px}
+.btn{
+ padding:15px 28px;border:1px solid #c9b779;
+ background:#c9b779;color:#142017;border-radius:4px;
+ font-weight:bold;margin:7px;transition:.2s
+}
+.btn:hover{background:#e6d69f;transform:translateY(-2px)}
+.btn.secondary{background:transparent;color:#e6d69f}
+.menu{display:flex;flex-wrap:wrap;justify-content:center}
+.page{padding:30px;max-width:1250px;margin:auto}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;border-bottom:1px solid #465447;padding:20px}
+.brand{font-family:Georgia,serif;letter-spacing:3px;color:#d8c58a}
+h1,h2{font-family:Georgia,serif;font-weight:normal}
+.muted{color:#a9b4a7}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;margin:25px 0}
+.destination{
+ min-height:220px;border:2px solid #425346;border-radius:8px;
+ overflow:hidden;position:relative;display:flex;align-items:end;
+ background-size:cover;background-position:center;
+ transition:.2s;cursor:pointer
+}
+.destination:hover{transform:translateY(-4px);border-color:#d5c17d}
+.destination.selected{border:3px solid #e5ce83}
+.destination:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#07140df2)}
+.destination div{position:relative;z-index:1;padding:18px}
+.destination h3{margin:0 0 7px;font-family:Georgia,serif;font-size:23px}
+.destination p{margin:0;color:#d3d7ce;font-size:13px}
+.panel{background:#1c2b22;border:1px solid #465648;border-radius:8px;padding:22px;margin:20px 0}
+.choice{padding:18px;border:1px solid #526454;border-radius:7px;background:#1b2b21;color:white;text-align:left}
+.choice.selected{border:2px solid #d8c58a;background:#293b2c}
+.choice h3{margin:0 0 8px}
+label{display:block;margin:14px 0 7px;color:#c7d0c4}
+select,input{background:#101c15;color:white;padding:12px;border:1px solid #536451;border-radius:5px;width:100%}
+.dashboard{background:#15231a;min-height:100vh}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.stat{padding:20px;background:#203127;border:1px solid #435746;border-radius:7px}
+.stat small{color:#aebaaa}
+.stat strong{display:block;font-size:25px;margin-top:10px}
+.property{
+ height:360px;border-radius:10px;position:relative;overflow:hidden;
+ background:
+ linear-gradient(0deg,#10251acc,transparent),
+ url("https://images.unsplash.com/photo-1593113598332-cd288d649433?w=1500") center/cover;
+}
+.property-label{position:absolute;bottom:20px;left:22px}
+.review{border-bottom:1px solid #405044;padding:15px 0}
+@media(max-width:600px){
+ .page{padding:18px}
+ .topbar{padding:15px}
+ .property{height:260px}
+}
+</style>
+</head>
+<body>
+
+<!-- MAIN MENU -->
+<section id="home" class="screen hero">
+ <div>
+  <div class="logo">GOLF COURSE<br>EMPIRE</div>
+  <div class="subtitle">BUILD YOUR LEGACY</div>
+  <div class="menu">
+   <button class="btn" onclick="show('setup')">NEW GAME</button>
+   <button class="btn secondary" onclick="continueGame()">CONTINUE</button>
+   <button class="btn secondary" onclick="show('settings')">SETTINGS</button>
+  </div>
+  <p class="muted">A WORLD OF GOLF. YOUR EMPIRE.</p>
+ </div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settings" class="screen hidden">
+ <div class="topbar"><div class="brand">GOLF COURSE EMPIRE</div><button class="btn secondary" onclick="show('home')">BACK</button></div>
+ <div class="page">
+  <h1>Settings</h1>
+  <p class="muted">Game settings will be expanded as development continues.</p>
+  <label>Sound</label><select><option>On</option><option>Off</option></select>
+  <label>Graphics</label><select><option>High</option><option>Medium</option><option>Low</option></select>
+  <label>Control preference</label><select><option>Keyboard and mouse</option><option>Touchscreen</option></select>
+ </div>
+</section>
+
+<!-- NEW GAME SETUP -->
+<section id="setup" class="screen hidden">
+ <div class="topbar">
+  <div class="brand">GOLF COURSE EMPIRE</div>
+  <button class="btn secondary" onclick="show('home')">MAIN MENU</button>
+ </div>
+ <div class="page">
+  <h1>Start Your Golf Empire</h1>
+  <p class="muted">Choose where your story begins.</p>
+
+  <h2>1. Choose Your Destination</h2>
+  <div class="grid" id="locations"></div>
+
+  <h2>2. Choose Your Property</h2>
+  <div class="grid">
+   <button class="choice selected" id="scratch" onclick="pickProperty('scratch')">
+    <h3>Build From Scratch</h3>
+    <p class="muted">Purchase undeveloped land and build your own golf course from the ground up.</p>
+   </button>
+   <button class="choice" id="existing" onclick="pickProperty('existing')">
+    <h3>Buy Existing Golf Club</h3>
+    <p class="muted">Purchase an operating golf club and renovate it into a luxury destination.</p>
+   </button>
+  </div>
+
+  <h2>3. Choose Difficulty</h2>
+  <select id="difficulty">
+   <option value="easy">Easy — More starting money</option>
+   <option value="normal" selected>Normal — Balanced management</option>
+   <option value="realistic">Realistic — Challenging finances</option>
+  </select>
+
+  <div class="panel">
+   <h2>Your Starting Situation</h2>
+   <p id="summary" class="muted">Choose a destination to see your game setup.</p>
+  </div>
+  <button class="btn" onclick="startGame()">PURCHASE PROPERTY & START GAME</button>
+ </div>
+</section>
+
+<!-- GAME DASHBOARD -->
+<section id="game" class="screen dashboard hidden">
+ <div class="topbar">
+  <div class="brand">GOLF COURSE EMPIRE</div>
+  <div>
+   <button class="btn secondary" onclick="show('bank')">BANK</button>
+   <button class="btn secondary" onclick="show('home')">MAIN MENU</button>
+  </div>
+ </div>
+ <div class="page">
+  <h1 id="courseTitle">Your Golf Club</h1>
+  <p class="muted" id="courseLocation"></p>
+
+  <div class="property">
+   <div class="property-label">
+    <h2>Your Property</h2>
+    <p>Welcome to your golf empire.</p>
+   </div>
+  </div>
+
+  <div class="stats" style="margin-top:20px">
+   <div class="stat"><small>Available cash</small><strong id="cash">$0</strong></div>
+   <div class="stat"><small>Outstanding debt</small><strong id="debt">$0</strong></div>
+   <div class="stat"><small>Annual revenue</small><strong>$0</strong></div>
+   <div class="stat"><small>Course rating</small><strong>New</strong></div>
+  </div>
+
+  <div class="panel">
+   <h2>Property Development</h2>
+   <p class="muted">Your property has been purchased. Construction, architects, employees, and course design will be added in the next development stages.</p>
+   <button class="btn" onclick="alert('Course construction is coming in the next development stage!')">CONSTRUCTION</button>
+   <button class="btn secondary" onclick="show('bank')">FINANCIAL MANAGEMENT</button>
+  </div>
+ </div>
+</section>
+
+<!-- BANK -->
+<section id="bank" class="screen hidden dashboard">
+ <div class="topbar">
+  <div class="brand">GOLF COURSE EMPIRE BANK</div>
+  <button class="btn secondary" onclick="show('game')">BACK TO CLUB</button>
+ </div>
+ <div class="page">
+  <h1>Business Banking</h1>
+  <div class="stats">
+   <div class="stat"><small>Available cash</small><strong id="bankCash">$0</strong></div>
+   <div class="stat"><small>Outstanding debt</small><strong id="bankDebt">$0</strong></div>
+   <div class="stat"><small>Net worth</small><strong id="netWorth">$0</strong></div>
+  </div>
+  <div class="panel">
+   <h2>Account Activity</h2>
+   <p id="bankMessage" class="muted">Your account is ready.</p>
+   <p class="muted">A full transaction ledger, loans, interest, payroll, and expense tracking will be added in later stages.</p>
+  </div>
+ </div>
+</section>
+
+<script>
+const places=[
+ {name:"Miami, Florida",country:"USA",description:"Tropical coastlines, palm trees and luxury resorts.",price:2500000,theme:"linear-gradient(135deg,#247d80,#174a38)"},
+ {name:"Venice Beach, California",country:"USA",description:"California beaches, sunshine and modern coastal living.",price:3000000,theme:"linear-gradient(135deg,#3d91a0,#315d52)"},
+ {name:"Colts Neck, New Jersey",country:"USA",description:"Wooded estates and beautiful rolling countryside.",price:1600000,theme:"linear-gradient(135deg,#537c46,#233e2d)"},
+ {name:"Cape May, New Jersey",country:"USA",description:"Coastal dunes, beaches and seaside scenery.",price:1900000,theme:"linear-gradient(135deg,#568e9b,#315b53)"},
+ {name:"Ireland",country:"Ireland",description:"Emerald hills, stone walls and coastal links golf.",price:1400000,theme:"linear-gradient(135deg,#47764b,#1b4534)"},
+ {name:"Scottish Highlands",country:"Scotland",description:"Dramatic mountains and traditional golf landscapes.",price:1300000,theme:"linear-gradient(135deg,#697e76,#334a43)"},
+ {name:"Dubai",country:"UAE",description:"Desert landscapes and extraordinary luxury.",price:4000000,theme:"linear-gradient(135deg,#b58b55,#59452c)"},
+ {name:"Hawaii",country:"USA",description:"Tropical islands, volcanic scenery and ocean views.",price:3500000,theme:"linear-gradient(135deg,#268c81,#31583c)"},
+ {name:"Tuscany, Italy",country:"Italy",description:"Rolling hills, historic villages and Mediterranean scenery.",price:2200000,theme:"linear-gradient(135deg,#9c8755,#4d6240)"},
+ {name:"Queensland, Australia",country:"Australia",description:"Warm weather, coastal landscapes and tropical greenery.",price:2300000,theme:"linear-gradient(135deg,#3b8c7c,#385b39)"}
+];
+
+let selectedPlace=null;
+let propertyType="scratch";
+let balance=0;
+let debt=0;
+
+function show(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(id).classList.remove("hidden");
+}
+function money(n){return "$"+Math.round(n).toLocaleString("en-US")}
+
+function renderLocations(){
+ const container=document.getElementById("locations");
+ places.forEach((p,i)=>{
+  const card=document.createElement("div");
+  card.className="destination";
+  card.style.background=p.theme;
+  card.innerHTML=`<div><h3>${p.name}</h3><p>${p.description}</p><p style="margin-top:10px;color:#e6d69f">Estimated land value: ${money(p.price)}</p></div>`;
+  card.onclick=()=>{
+   selectedPlace=i;
+   document.querySelectorAll(".destination").forEach(x=>x.classList.remove("selected"));
+   card.classList.add("selected");
+   updateSummary();
+  };
+  container.appendChild(card);
+ });
+}
+function pickProperty(type){
+ propertyType=type;
+ document.getElementById("scratch").classList.toggle("selected",type==="scratch");
+ document.getElementById("existing").classList.toggle("selected",type==="existing");
+ updateSummary();
+}
+function updateSummary(){
+ const p=places[selectedPlace];
+ if(!p)return;
+ document.getElementById("summary").innerHTML=
+ `${p.name}, ${p.country}<br>${propertyType==="scratch"?"Undeveloped land":"Existing golf club"}<br>Estimated property price: ${money(p.price)}<br>Difficulty: ${document.getElementById("difficulty").selectedOptions[0].text}`;
+}
+document.getElementById("difficulty").onchange=updateSummary;
+
+function startGame(){
+ if(selectedPlace===null){alert("Please choose a destination first.");return}
+ const p=places[selectedPlace];
+ const difficulty=document.getElementById("difficulty").value;
+ const multiplier=difficulty==="easy"?2.5:difficulty==="normal"?1.5:1.0;
+ const startingMoney=Math.round(p.price*multiplier);
+ const purchaseCost=Math.round(p.price*(propertyType==="existing"?1.4:1));
+ if(startingMoney<purchaseCost){alert("You do not have enough starting funds for this property.");return}
+ balance=startingMoney-purchaseCost;
+ debt=0;
+
+ document.getElementById("courseTitle").textContent=propertyType==="scratch"?"Your New Golf Estate":"Your New Golf Club";
+ document.getElementById("courseLocation").textContent=p.name+" · "+p.country;
+ document.getElementById("cash").textContent=money(balance);
+ document.getElementById("debt").textContent=money(debt);
+ document.getElementById("bankCash").textContent=money(balance);
+ document.getElementById("bankDebt").textContent=money(debt);
+ document.getElementById("netWorth").textContent=money(balance);
+ document.getElementById("bankMessage").textContent="Property purchased in "+p.name+". Welcome to your new business.";
+ localStorage.setItem("gceSave",JSON.stringify({place:selectedPlace,propertyType,difficulty,balance,debt}));
+ show("game");
+}
+function continueGame(){
+ const save=localStorage.getItem("gceSave");
+ if(!save){alert("No saved game found. Start a new game first.");return}
+ const s=JSON.parse(save);
+ selectedPlace=s.place;propertyType=s.propertyType;balance=s.balance;debt=s.debt;
+ const p=places[selectedPlace];
+ document.getElementById("courseTitle").textContent=propertyType==="scratch"?"Your New Golf Estate":"Your New Golf Club";
+ document.getElementById("courseLocation").textContent=p.name+" · "+p.country;
+ document.getElementById("cash").textContent=money(balance);
+ document.getElementById("debt").textContent=money(debt);
+ document.getElementById("bankCash").textContent=money(balance);
+ document.getElementById("bankDebt").textContent=money(debt);
+ document.getElementById("netWorth").textContent=money(balance-debt);
+ show("game");
+}
+renderLocations();
+</script>
+</body>
+</html>
