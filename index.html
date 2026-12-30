@@ -1,185 +1,451 @@
 
-function createGolfer(){
- const root=new THREE.Group();
- scene.add(root);
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Golf Course Empire</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101b16;color:#f5f5ed;font-family:Arial,sans-serif}
+button,select,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:7px;padding:11px 16px;background:#c6a45c;color:#142018;font-weight:bold}
+button:hover{filter:brightness(1.12)}
+button.secondary{background:#263b30;color:white;border:1px solid #48614e}
+button.danger{background:#8c3838;color:white}
+.hidden{display:none!important}
+.screen{min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:17px 5%;background:#0b1510;border-bottom:1px solid #344638}
+.logo{font-family:Georgia,serif;font-size:23px;color:#d4b56d;letter-spacing:1px}
+.small{font-size:12px;color:#aab8a9}
+.container{width:min(1100px,92%);margin:35px auto}
+.hero{min-height:280px;border-radius:14px;background:linear-gradient(90deg,rgba(5,15,10,.9),rgba(5,15,10,.25)),url('https://images.unsplash.com/photo-1562204320-31975a5e09ce?auto=format&fit=crop&w=1600&q=85') center/cover;display:flex;align-items:center;padding:35px}
+h1,h2,h3{font-family:Georgia,serif}
+.hero h1{font-size:43px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.panel{background:#1a2a20;border:1px solid #354b39;border-radius:11px;padding:20px}
+.stat{font-size:25px;color:#d5b66c;margin-top:8px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.card{background:#1a2a20;border:1px solid #354b39;border-radius:10px;overflow:hidden}
+.card img{width:100%;height:125px;object-fit:cover}
+.card-body{padding:14px}
+select,input{background:#101b16;color:white;border:1px solid #526553;border-radius:6px;padding:11px;width:100%;margin:7px 0 14px}
+label{font-size:13px;color:#c6d0c4}
+.option{margin-bottom:12px}
+#builder{height:100vh;display:flex;flex-direction:column;overflow:hidden}
+.buildtop{background:#0b1510;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.buildmain{display:flex;flex:1;min-height:0}
+.sidebar{width:225px;overflow:auto;background:#17271d;padding:13px;border-right:1px solid #354b39}
+.sidebar h3{margin:10px 0}
+.tool{width:100%;text-align:left;margin:4px 0;background:#263b30;color:white;border:1px solid #405744}
+.tool.active{background:#c6a45c;color:#142018}
+.tool small{display:block;font-weight:normal;opacity:.8;margin-top:3px}
+#mapwrap{flex:1;position:relative;background:#294c32;overflow:hidden;touch-action:none}
+#courseCanvas{width:100%;height:100%;display:block;cursor:crosshair}
+.maphelp{position:absolute;bottom:12px;left:12px;background:#101b16dd;padding:9px 12px;border-radius:7px;font-size:12px;pointer-events:none}
+.inspector{width:235px;background:#17271d;padding:15px;border-left:1px solid #354b39;overflow:auto}
+.inspector button{width:100%;margin:5px 0}
+.cost{color:#d7b96f}
+.buildbottom{background:#0b1510;padding:10px 15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.buildbottom span{font-size:13px;color:#d0d9ce}
+@media(max-width:700px){
+ .sidebar{width:135px;padding:8px}
+ .inspector{width:145px;padding:8px}
+ .tool{font-size:11px;padding:9px 5px}
+ .hero h1{font-size:32px}
+ .buildtop{font-size:12px}
+}
+</style>
+</head>
+<body>
 
- const shirt=mat(0xf4f1e8);
- const pants=mat(0x244b36);
- const skin=mat(0xc9916d);
- const shoes=mat(0xfafafa);
- const cap=mat(0xffffff);
- const belt=mat(0x252525);
+<div id="home" class="screen">
+<header><div class="logo">GOLF COURSE EMPIRE</div><div class="small">BUILD YOUR LEGACY</div></header>
+<div class="container">
+ <div class="hero">
+  <div>
+   <div class="small">YOUR NEXT CHAPTER STARTS HERE</div>
+   <h1>Build Your Golf Empire.</h1>
+   <p>Purchase land. Design your course. Create a destination.</p>
+   <div class="actions">
+    <button onclick="showSetup()">NEW GAME</button>
+    <button class="secondary" onclick="continueGame()">CONTINUE</button>
+    <button class="secondary" onclick="showSettings()">SETTINGS</button>
+   </div>
+  </div>
+ </div>
+ <div class="grid" style="margin-top:20px">
+  <div class="panel"><div class="small">YOUR VISION</div><h3>Design your own course</h3><p class="small">Build every hole and customize your property.</p></div>
+  <div class="panel"><div class="small">YOUR BUSINESS</div><h3>Manage your finances</h3><p class="small">Control your spending and grow your club.</p></div>
+  <div class="panel"><div class="small">YOUR PROPERTY</div><h3>Explore your land</h3><p class="small">See the golf course take shape.</p></div>
+ </div>
+</div>
+</div>
 
- const body=new THREE.Group();
- root.add(body);
- golferParts.body=body;
+<div id="setup" class="screen hidden">
+<header><div class="logo">NEW GOLF EMPIRE</div><button class="secondary" onclick="showHome()">BACK</button></header>
+<div class="container">
+ <h1>Start Your Golf Empire</h1>
+ <p class="small">Choose where your golf club will be built.</p>
+ <div class="grid" id="locations"></div>
+ <div class="panel" style="margin-top:20px">
+  <h2>Property Details</h2>
+  <div class="grid">
+   <div class="option"><label>Property type</label><select id="propertyType"><option value="scratch">Build From Scratch</option><option value="existing">Buy Existing Golf Club</option></select></div>
+   <div class="option"><label>Difficulty</label><select id="difficulty"><option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="realistic">Realistic</option></select></div>
+  </div>
+  <p id="priceInfo"></p>
+  <button onclick="startGame()">PURCHASE PROPERTY</button>
+ </div>
+</div>
+</div>
 
- // Golf trousers and waist
- sphere(body,0,.94,0,.205,.15,.13,pants);
- sphere(body,0,1.24,0,.235,.34,.14,shirt);
- sphere(body,0,1.49,0,.20,.13,.135,shirt);
+<div id="dashboard" class="screen hidden">
+<header><div class="logo">GOLF COURSE EMPIRE</div><div><button class="secondary" onclick="showHome()">MAIN MENU</button></div></header>
+<div class="container">
+ <div class="hero" id="propertyHero">
+  <div><div class="small">WELCOME TO YOUR PROPERTY</div><h1 id="courseName">Your Golf Club</h1><p id="courseLocation"></p></div>
+ </div>
+ <div class="grid" style="margin-top:18px">
+  <div class="panel"><div class="small">AVAILABLE CASH</div><div class="stat" id="cashStat">$0</div></div>
+  <div class="panel"><div class="small">OUTSTANDING DEBT</div><div class="stat" id="debtStat">$0</div></div>
+  <div class="panel"><div class="small">COURSE RATING</div><div class="stat" id="ratingStat">Unrated</div></div>
+  <div class="panel"><div class="small">COURSE FEATURES</div><div class="stat" id="featureStat">0</div></div>
+ </div>
+ <div class="grid" style="margin-top:18px">
+  <div class="panel"><h2>Course Construction</h2><p class="small">Design your golf course from the ground up. Add holes, greens, bunkers, water, trees, and buildings.</p><button onclick="openBuilder()">OPEN CONSTRUCTION</button></div>
+  <div class="panel"><h2>Explore Your Property</h2><p class="small">View your current course layout from above.</p><button class="secondary" onclick="openPreview()">EXPLORE PROPERTY</button></div>
+  <div class="panel"><h2>Bank</h2><p class="small">Check your balance, debt, and available financing.</p><button class="secondary" onclick="openBank()">OPEN BANK</button></div>
+ </div>
+</div>
+</div>
 
- // Belt
- const beltMesh=new THREE.Mesh(
-  new THREE.BoxGeometry(.39,.045,.27),belt
- );
- beltMesh.position.set(0,1.03,0);
- body.add(beltMesh);
+<div id="bank" class="screen hidden">
+<header><div class="logo">GOLF COURSE BANK</div><button class="secondary" onclick="showDashboard()">BACK TO CLUB</button></header>
+<div class="container">
+ <h1>Your Finances</h1>
+ <div class="grid">
+  <div class="panel"><div class="small">CASH BALANCE</div><div class="stat" id="bankCash">$0</div></div>
+  <div class="panel"><div class="small">TOTAL DEBT</div><div class="stat" id="bankDebt">$0</div></div>
+  <div class="panel"><div class="small">NET WORTH</div><div class="stat" id="netWorth">$0</div></div>
+ </div>
+ <div class="panel" style="margin-top:20px">
+  <h2>Take Out a Loan</h2>
+  <p class="small">Borrow money to fund construction. Loans increase your debt.</p>
+  <label>Loan amount</label><input type="number" id="loanAmount" min="1000" step="1000" value="50000">
+  <button onclick="takeLoan()">BORROW MONEY</button>
+  <h2 style="margin-top:25px">Account Activity</h2>
+  <div id="activity"></div>
+ </div>
+</div>
+</div>
 
- // Neck and head
- sphere(body,0,1.68,0,.075,.09,.075,skin);
- sphere(body,0,1.88,0,.145,.18,.14,skin);
+<div id="builder" class="screen hidden">
+ <div class="buildtop">
+  <div><strong>COURSE CONSTRUCTION</strong> <span class="small"> / DESIGN STUDIO</span></div>
+  <div><span id="buildCash">$0</span> <button class="secondary" onclick="showDashboard()">EXIT BUILDER</button></div>
+ </div>
+ <div class="buildmain">
+  <aside class="sidebar">
+   <h3>Construction Tools</h3>
+   <div class="small">SELECT A FEATURE TO PLACE</div>
+   <button class="tool active" data-tool="select" onclick="setTool('select')">↖ Select / Move<small>Select and edit objects</small></button>
+   <button class="tool" data-tool="fairway" onclick="setTool('fairway')">▰ Fairway<small>$25,000</small></button>
+   <button class="tool" data-tool="green" onclick="setTool('green')">● Putting Green<small>$18,000</small></button>
+   <button class="tool" data-tool="tee" onclick="setTool('tee')">▰ Tee Box<small>$8,000</small></button>
+   <button class="tool" data-tool="bunker" onclick="setTool('bunker')">◒ Sand Bunker<small>$6,000</small></button>
+   <button class="tool" data-tool="water" onclick="setTool('water')">≈ Water Feature<small>$15,000</small></button>
+   <button class="tool" data-tool="tree" onclick="setTool('tree')">♣ Tree<small>$1,500</small></button>
+   <button class="tool" data-tool="path" onclick="setTool('path')">━ Cart Path<small>$4,000</small></button>
+   <button class="tool" data-tool="clubhouse" onclick="setTool('clubhouse')">⌂ Clubhouse<small>$120,000</small></button>
+   <button class="tool" data-tool="proshop" onclick="setTool('proshop')">⌂ Pro Shop<small>$65,000</small></button>
+   <button class="tool" data-tool="range" onclick="setTool('range')">▤ Driving Range<small>$45,000</small></button>
+   <button class="tool" data-tool="maintenance" onclick="setTool('maintenance')">⌂ Maintenance<small>$35,000</small></button>
+   <hr style="border-color:#354b39;margin:15px 0">
+   <button class="secondary" onclick="setTool('select')">Cancel Tool</button>
+  </aside>
+  <div id="mapwrap">
+   <canvas id="courseCanvas"></canvas>
+   <div class="maphelp">Tap the map to place an item. Select an item to move or edit it.</div>
+  </div>
+  <aside class="inspector">
+   <h3>Object Inspector</h3>
+   <div id="inspectEmpty" class="small">Select an object on your course to edit its properties.</div>
+   <div id="inspectControls" class="hidden">
+    <strong id="objectName"></strong>
+    <p class="small" id="objectCost"></p>
+    <label>Size</label>
+    <input id="objectSize" type="range" min="0.5" max="2.5" step="0.1" value="1" oninput="resizeSelected(this.value)">
+    <label>Rotation</label>
+    <input id="objectRotation" type="range" min="0" max="360" value="0" oninput="rotateSelected(this.value)">
+    <button class="danger" onclick="deleteSelected()">REMOVE OBJECT</button>
+   </div>
+   <hr style="border-color:#354b39;margin:17px 0">
+   <h3>Course Overview</h3>
+   <div id="objectCount" class="small">0 objects placed</div>
+   <div id="courseCost" class="cost" style="margin-top:8px">$0 invested</div>
+   <p class="small">Your construction costs are deducted from your bank balance when you place an item.</p>
+  </aside>
+ </div>
+ <div class="buildbottom">
+  <span>TOP-DOWN COURSE DESIGNER</span>
+  <span>Click and drag objects to reposition them.</span>
+  <button onclick="saveGame();alert('Your course has been saved.')">SAVE COURSE</button>
+ </div>
+</div>
 
- // Golf cap
- sphere(body,0,2.045,0,.15,.055,.15,cap);
- sphere(body,0,2.015,.09,.17,.025,.09,cap);
+<div id="preview" class="screen hidden">
+<header><div class="logo">PROPERTY OVERVIEW</div><button class="secondary" onclick="showDashboard()">BACK TO CLUB</button></header>
+<div class="container">
+ <h1>Your Course Layout</h1>
+ <div class="panel"><canvas id="previewCanvas" style="width:100%;height:480px;display:block;border-radius:8px"></canvas></div>
+ <p class="small">This is a top-down overview of your current golf course design.</p>
+ <button onclick="openBuilder()">EDIT COURSE</button>
+</div>
+</div>
 
- // Collar
- sphere(body,-.09,1.48,.02,.055,.09,.045,shirt);
- sphere(body,.09,1.48,.02,.055,.09,.045,shirt);
+<div id="settings" class="screen hidden">
+<header><div class="logo">SETTINGS</div><button class="secondary" onclick="showHome()">BACK</button></header>
+<div class="container panel"><h1>Game Settings</h1><p class="small">Your game progress is saved automatically in this browser.</p><button class="danger" onclick="if(confirm('Delete your saved golf empire?')){localStorage.removeItem('gceSave');alert('Save deleted.')}">DELETE SAVE</button></div>
+</div>
 
- // Arms with rounded upper arms and forearms
- golferParts.arms=[];
- for(const side of [-1,1]){
-  const arm=new THREE.Group();
-  arm.position.set(side*.235,1.48,0);
-  body.add(arm);
+<script>
+const places=[
+{name:"Miami",price:2500000,img:"https://images.unsplash.com/photo-1535498730771-e735b998cd64?auto=format&fit=crop&w=700&q=80"},
+{name:"Venice Beach",price:3000000,img:"https://images.unsplash.com/photo-1515894347713-4e2b2c0c8b84?auto=format&fit=crop&w=700&q=80"},
+{name:"Colts Neck, NJ",price:1600000,img:"https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=700&q=80"},
+{name:"Cape May, NJ",price:1900000,img:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=80"},
+{name:"Ireland",price:1400000,img:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80"},
+{name:"Scottish Highlands",price:1300000,img:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=700&q=80"},
+{name:"Dubai",price:4000000,img:"https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=700&q=80"},
+{name:"Hawaii",price:3500000,img:"https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=700&q=80"},
+{name:"Tuscany",price:2200000,img:"https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=700&q=80"},
+{name:"Queensland",price:2300000,img:"https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=700&q=80"}
+];
+const prices={fairway:25000,green:18000,tee:8000,bunker:6000,water:15000,tree:1500,path:4000,clubhouse:120000,proshop:65000,range:45000,maintenance:35000};
+const names={fairway:"Fairway",green:"Putting Green",tee:"Tee Box",bunker:"Sand Bunker",water:"Water Feature",tree:"Tree",path:"Cart Path",clubhouse:"Clubhouse",proshop:"Pro Shop",range:"Driving Range",maintenance:"Maintenance Facility"};
+let game={place:null,propertyType:"scratch",difficulty:"normal",balance:0,debt:0,objects:[],activity:[]};
+let activeTool="select",selected=null,dragging=false,dragOffset={x:0,y:0};
+let canvas,ctx,mapWidth=1200,mapHeight=800;
 
-  sphere(arm,0,0,0,.105,.11,.105,shirt);
-
-  const upper=taperedLimb(arm,.34,.075,.06,shirt);
-  upper.position.y=-.04;
-
-  const elbow=sphere(arm,0,-.36,0,.065,.065,.065,shirt);
-
-  const fore=new THREE.Group();
-  fore.position.y=-.36;
-  arm.add(fore);
-
-  const lower=taperedLimb(fore,.32,.047,.06,shirt);
-  lower.position.y=-.02;
-
-  sphere(fore,0,-.34,0,.052,.065,.05,skin);
-
-  golferParts.arms.push({arm,fore,side});
- }
-
- // Legs with thighs, knees, calves and golf shoes
- golferParts.legs=[];
- for(const side of [-1,1]){
-  const leg=new THREE.Group();
-  leg.position.set(side*.115,.91,0);
-  root.add(leg);
-
-  const thigh=taperedLimb(leg,.43,.095,.12,pants);
-  thigh.position.y=-.19;
-
-  sphere(leg,0,-.43,0,.085,.085,.085,pants);
-
-  const shin=new THREE.Group();
-  shin.position.y=-.43;
-  leg.add(shin);
-
-  const calf=taperedLimb(shin,.39,.055,.085,pants);
-  calf.position.y=-.17;
-
-  sphere(shin,0,-.39,0,.06,.055,.065,pants);
-
-  sphere(shin,.015,-.43,-.075,.075,.055,.14,shoes);
-
-  golferParts.legs.push({leg,shin,side});
- }
-
- golferParts.root=root;
- return root;
+function money(n){return "$"+Math.round(n).toLocaleString("en-US")}
+function hideAll(){document.querySelectorAll(".screen").forEach(x=>x.classList.add("hidden"))}
+function showHome(){hideAll();document.getElementById("home").classList.remove("hidden")}
+function showDashboard(){hideAll();document.getElementById("dashboard").classList.remove("hidden");updateDashboard();saveGame()}
+function showSetup(){hideAll();document.getElementById("setup").classList.remove("hidden");renderLocations();updatePrice()}
+function showSettings(){hideAll();document.getElementById("settings").classList.remove("hidden")}
+function renderLocations(){
+ document.getElementById("locations").innerHTML=places.map((p,i)=>`<div class="card"><img src="${p.img}"><div class="card-body"><strong>${p.name}</strong><p class="small">Land price: ${money(p.price)}</p><button onclick="choosePlace(${i})">SELECT LOCATION</button></div></div>`).join("");
+}
+function choosePlace(i){game.place=i;document.querySelectorAll("#locations .card").forEach((c,j)=>c.style.borderColor=j===i?"#d5b66c":"#354b39");updatePrice()}
+function updatePrice(){
+ let p=places[game.place??0],factor={easy:2.5,normal:1.5,realistic:1}[document.getElementById("difficulty").value];
+ let price=p.price*(document.getElementById("propertyType").value==="existing"?1.4:1);
+ document.getElementById("priceInfo").innerHTML=`<strong>${p.name}</strong><br>Purchase price: ${money(price)}<br>Starting funding: ${money(p.price*factor)}`;
+}
+document.getElementById("propertyType").onchange=updatePrice;
+document.getElementById("difficulty").onchange=updatePrice;
+function startGame(){
+ if(game.place===null){alert("Please select a location first.");return}
+ let p=places[game.place],diff=document.getElementById("difficulty").value,type=document.getElementById("propertyType").value;
+ let factor={easy:2.5,normal:1.5,realistic:1}[diff],funds=p.price*factor,cost=p.price*(type==="existing"?1.4:1);
+ if(funds<cost){alert("You do not have enough funding to purchase this property.");return}
+ game={place:game.place,propertyType:type,difficulty:diff,balance:funds-cost,debt:0,objects:[],activity:[{text:"Purchased "+p.name+" property",amount:-cost}]};
+ saveGame();showDashboard();
+}
+function continueGame(){
+ let raw=localStorage.getItem("gceSave");
+ if(!raw){alert("You do not have a saved game yet.");return}
+ try{game=JSON.parse(raw);showDashboard()}catch(e){alert("Your save could not be loaded.")}
+}
+function saveGame(){localStorage.setItem("gceSave",JSON.stringify(game))}
+function updateDashboard(){
+ if(game.place===null)return;
+ let p=places[game.place];
+ document.getElementById("courseName").textContent=p.name+" Golf Club";
+ document.getElementById("courseLocation").textContent=p.name+" • Golf Course Development";
+ document.getElementById("propertyHero").style.backgroundImage=`linear-gradient(90deg,rgba(5,15,10,.9),rgba(5,15,10,.25)),url('${p.img}')`;
+ document.getElementById("cashStat").textContent=money(game.balance);
+ document.getElementById("debtStat").textContent=money(game.debt);
+ document.getElementById("featureStat").textContent=game.objects.length;
+ document.getElementById("ratingStat").textContent=game.objects.length?"Developing":"Unrated";
+}
+function openBank(){hideAll();document.getElementById("bank").classList.remove("hidden");updateBank()}
+function updateBank(){
+ document.getElementById("bankCash").textContent=money(game.balance);
+ document.getElementById("bankDebt").textContent=money(game.debt);
+ document.getElementById("netWorth").textContent=money(game.balance-game.debt);
+ document.getElementById("activity").innerHTML=game.activity.length?game.activity.slice().reverse().map(a=>`<div style="padding:9px 0;border-bottom:1px solid #354b39"><span>${a.text}</span><strong style="float:right">${money(a.amount)}</strong></div>`).join(""):"<p class='small'>No account activity yet.</p>";
+}
+function takeLoan(){
+ let amount=Number(document.getElementById("loanAmount").value);
+ if(!Number.isFinite(amount)||amount<1000){alert("Enter a valid loan amount of at least $1,000.");return}
+ game.balance+=amount;game.debt+=amount;game.activity.push({text:"Bank loan received",amount:amount});
+ saveGame();updateBank();
 }
 
-function updatePlayer(dt){
- let forward=0,side=0;
-
- if(keys.KeyW||keys.ArrowUp)forward+=1;
- if(keys.KeyS||keys.ArrowDown)forward-=1;
- if(keys.KeyD||keys.ArrowRight)side+=1;
- if(keys.KeyA||keys.ArrowLeft)side-=1;
-
- forward+=moveForward;
- side+=moveSide;
-
- const length=Math.hypot(forward,side);
- if(length>1){
-  forward/=length;
-  side/=length;
- }
-
- const moving=length>.08;
- const speed=4.2;
-
- const dx=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed*dt;
- const dz=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed*dt;
-
- player.position.x+=dx;
- player.position.z+=dz;
-
- player.position.x=THREE.MathUtils.clamp(player.position.x,-38,38);
- player.position.z=THREE.MathUtils.clamp(player.position.z,-105,35);
-
- if(moving){
-  const targetYaw=Math.atan2(dx,-dz);
-  let difference=targetYaw-player.rotation.y;
-  difference=Math.atan2(Math.sin(difference),Math.cos(difference));
-  player.rotation.y+=difference*Math.min(1,dt*9);
- }
-
- // Alternating walking cycle
- const time=clock.elapsedTime;
- const gait=moving?Math.sin(time*9):0;
- const lift=moving?Math.max(0,Math.cos(time*9)):0;
-
- // Left and right legs move in opposite directions.
- golferParts.legs.forEach(part=>{
-  const direction=part.side===-1?1:-1;
-
-  part.leg.rotation.x=gait*.48*direction;
-  part.shin.rotation.x=
-   Math.max(0,-gait*direction)*.8;
- });
-
- // Arms move opposite to their corresponding legs.
- golferParts.arms.forEach(part=>{
-  const direction=part.side===-1?-1:1;
-
-  part.arm.rotation.x=gait*.42*direction;
-  part.fore.rotation.x=.12+
-   Math.max(0,gait*direction)*.3;
- });
-
- // Natural upper body motion
- golferParts.body.position.y=
-  moving?Math.abs(gait)*.035:0;
-
- golferParts.body.rotation.z=
-  moving?Math.sin(time*4.5)*.018:0;
-
- golferParts.body.rotation.y=
-  moving?Math.sin(time*4.5)*.025:0;
-
- // Camera follows behind golfer
- const distance=5.7;
-
- const target=new THREE.Vector3(
-  player.position.x+Math.sin(yaw)*distance,
-  player.position.y+2.9+pitch*3,
-  player.position.z+Math.cos(yaw)*distance
- );
-
- camera.position.lerp(target,1-Math.exp(-dt*5));
-
- const lookTarget=new THREE.Vector3(
-  player.position.x-Math.sin(yaw)*1.5,
-  player.position.y+1.55-pitch*2,
-  player.position.z-Math.cos(yaw)*1.5
- );
-
- camera.lookAt(lookTarget);
+function openBuilder(){
+ hideAll();document.getElementById("builder").classList.remove("hidden");
+ canvas=document.getElementById("courseCanvas");ctx=canvas.getContext("2d");
+ resizeCanvas();drawCourse();updateBuilder();
 }
+function resizeCanvas(){
+ let rect=document.getElementById("mapwrap").getBoundingClientRect();
+ canvas.width=Math.max(300,rect.width*devicePixelRatio);
+ canvas.height=Math.max(300,rect.height*devicePixelRatio);
+ ctx.setTransform(canvas.width/mapWidth,0,0,canvas.height/mapHeight,0,0);
+ drawCourse();
+}
+window.addEventListener("resize",()=>{if(!document.getElementById("builder").classList.contains("hidden"))resizeCanvas()});
+function setTool(tool){
+ activeTool=tool;
+ document.querySelectorAll(".tool").forEach(b=>b.classList.toggle("active",b.dataset.tool===tool));
+}
+function updateBuilder(){
+ document.getElementById("buildCash").textContent="Cash: "+money(game.balance);
+ document.getElementById("objectCount").textContent=game.objects.length+" objects placed";
+ document.getElementById("courseCost").textContent=money(game.objects.reduce((s,o)=>s+o.cost,0))+" invested";
+ if(selected&&game.objects.includes(selected)){
+  document.getElementById("inspectEmpty").classList.add("hidden");
+  document.getElementById("inspectControls").classList.remove("hidden");
+  document.getElementById("objectName").textContent=names[selected.type];
+  document.getElementById("objectCost").textContent="Construction cost: "+money(selected.cost);
+  document.getElementById("objectSize").value=selected.size;
+  document.getElementById("objectRotation").value=selected.rotation;
+ }else{
+  selected=null;document.getElementById("inspectEmpty").classList.remove("hidden");document.getElementById("inspectControls").classList.add("hidden");
+ }
+}
+function placeObject(type,x,y){
+ let cost=prices[type];
+ if(game.balance<cost){alert("Not enough cash. Visit the bank if you need additional financing.");return}
+ let obj={id:Date.now()+Math.random(),type,x,y,size:1,rotation:0,cost};
+ game.balance-=cost;game.objects.push(obj);
+ game.activity.push({text:"Construction: "+names[type],amount:-cost});
+ selected=obj;saveGame();updateBuilder();drawCourse();
+}
+function resizeSelected(v){if(!selected)return;selected.size=Number(v);drawCourse();saveGame()}
+function rotateSelected(v){if(!selected)return;selected.rotation=Number(v);drawCourse();saveGame()}
+function deleteSelected(){
+ if(!selected)return;
+ if(confirm("Remove this object? Construction costs are not refunded.")){
+  game.objects=game.objects.filter(o=>o!==selected);selected=null;saveGame();updateBuilder();drawCourse();
+ }
+}
+function coords(e){
+ let r=canvas.getBoundingClientRect();
+ return {x:(e.clientX-r.left)/r.width*mapWidth,y:(e.clientY-r.top)/r.height*mapHeight};
+}
+function hitTest(x,y){
+ for(let i=game.objects.length-1;i>=0;i--){
+  let o=game.objects[i],r=objectRadius(o)+10;
+  if(Math.hypot(x-o.x,y-o.y)<r)return o;
+ }
+ return null;
+}
+canvas.addEventListener("pointerdown",e=>{
+ let p=coords(e);
+ if(activeTool!=="select"){
+  placeObject(activeTool,p.x,p.y);return;
+ }
+ selected=hitTest(p.x,p.y);
+ if(selected){dragging=true;dragOffset={x:p.x-selected.x,y:p.y-selected.y};canvas.setPointerCapture(e.pointerId)}
+ updateBuilder();drawCourse();
+});
+canvas.addEventListener("pointermove",e=>{
+ if(!dragging||!selected)return;
+ let p=coords(e);selected.x=p.x-dragOffset.x;selected.y=p.y-dragOffset.y;
+ drawCourse();
+});
+canvas.addEventListener("pointerup",()=>{if(dragging){dragging=false;saveGame();updateBuilder()}});
+function objectRadius(o){
+ let r={fairway:95,green:48,tee:30,bunker:27,water:65,tree:19,path:65,clubhouse:48,proshop:37,range:70,maintenance:35};
+ return (r[o.type]||30)*o.size;
+}
+function drawCourse(){
+ if(!ctx||!canvas)return;
+ ctx.clearRect(0,0,mapWidth,mapHeight);
+ ctx.fillStyle="#315d39";ctx.fillRect(0,0,mapWidth,mapHeight);
+ // Grass texture
+ for(let i=0;i<850;i++){
+  let x=(i*97)%mapWidth,y=(i*173)%mapHeight;
+  ctx.fillStyle=i%2?"#37633e":"#3a6842";ctx.globalAlpha=.35;
+  ctx.fillRect(x,y,3,3);
+ }
+ ctx.globalAlpha=1;
+ // Boundary
+ ctx.strokeStyle="#b6a16b";ctx.lineWidth=7;ctx.strokeRect(10,10,mapWidth-20,mapHeight-20);
+ // Existing objects
+ game.objects.forEach(o=>drawObject(o));
+}
+function drawObject(o){
+ ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rotation*Math.PI/180);ctx.scale(o.size,o.size);
+ let selectedNow=o===selected;
+ if(selectedNow){ctx.strokeStyle="#f4d47e";ctx.lineWidth=4;ctx.setLineDash([9,6]);ctx.beginPath();ctx.arc(0,0,objectRadius(o)+8,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}
+ switch(o.type){
+ case "fairway":
+  ctx.fillStyle="#72a85c";ctx.strokeStyle="#a6c77b";ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(0,0,105,48,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#8aba6b";ctx.beginPath();ctx.ellipse(0,0,80,31,0,0,Math.PI*2);ctx.fill();break;
+ case "green":
+  ctx.fillStyle="#a4c879";ctx.strokeStyle="#d7e7a0";ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(0,0,48,36,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#eee5a7";ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="#fff";ctx.beginPath();ctx.moveTo(5,0);ctx.lineTo(5,-30);ctx.stroke();
+  ctx.fillStyle="#d6b55c";ctx.beginPath();ctx.moveTo(5,-30);ctx.lineTo(23,-25);ctx.lineTo(5,-20);ctx.fill();break;
+ case "tee":
+  ctx.fillStyle="#8eb66d";ctx.strokeStyle="#d4e3a6";ctx.lineWidth=3;
+  ctx.beginPath();ctx.roundRect(-34,-23,68,46,9);ctx.fill();ctx.stroke();
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(-12,0,4,0,7);ctx.arc(12,0,4,0,7);ctx.fill();break;
+ case "bunker":
+  ctx.fillStyle="#d9c18c";ctx.strokeStyle="#f1dfb3";ctx.lineWidth=3;
+  ctx.beginPath();ctx.ellipse(0,0,34,21,.3,0,7);ctx.fill();ctx.stroke();break;
+ case "water":
+  ctx.fillStyle="#337fa0";ctx.strokeStyle="#82c3d1";ctx.lineWidth=4;
+  ctx.beginPath();ctx.ellipse(0,0,76,43,.2,0,7);ctx.fill();ctx.stroke();
+  ctx.strokeStyle="#b4e1e4";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-30,-5);ctx.quadraticCurveTo(0,-20,30,-4);ctx.stroke();break;
+ case "tree":
+  ctx.fillStyle="#6b492e";ctx.fillRect(-5,0,10,23);
+  ctx.fillStyle="#194d2b";ctx.beginPath();ctx.arc(0,-5,23,0,7);ctx.fill();
+  ctx.fillStyle="#2d6b3b";ctx.beginPath();ctx.arc(-9,-12,13,0,7);ctx.fill();break;
+ case "path":
+  ctx.strokeStyle="#c6bd9f";ctx.lineWidth=13;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(-80,0);ctx.bezierCurveTo(-30,-30,30,30,80,0);ctx.stroke();break;
+ case "clubhouse":
+  building(-48,-35,96,70,"CLUBHOUSE","#9b7953");break;
+ case "proshop":
+  building(-38,-28,76,56,"PRO SHOP","#a58a5d");break;
+ case "maintenance":
+  building(-38,-28,76,56,"MAINT.","#788779");break;
+ case "range":
+  ctx.fillStyle="#82b46c";ctx.fillRect(-80,-38,160,76);
+  ctx.strokeStyle="#e5d7a4";ctx.lineWidth=3;ctx.strokeRect(-80,-38,160,76);
+  for(let i=-55;i<=55;i+=28){ctx.beginPath();ctx.moveTo(i,-30);ctx.lineTo(i,30);ctx.stroke()}
+  ctx.fillStyle="#fff";ctx.font="bold 12px Arial";ctx.textAlign="center";ctx.fillText("DRIVING RANGE",0,58);break;
+ }
+ ctx.restore();
+}
+function building(x,y,w,h,label,color){
+ ctx.fillStyle="#d3c2a1";ctx.fillRect(x-5,y-5,w+10,h+10);
+ ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+ ctx.fillStyle="#4a3528";ctx.fillRect(-12,-5,24,40);
+ ctx.fillStyle="#e8d8b5";ctx.fillRect(x+10,y+10,18,13);ctx.fillRect(x+w-28,y+10,18,13);
+ ctx.fillStyle="#fff";ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText(label,0, h/2+17);
+}
+function openPreview(){
+ hideAll();document.getElementById("preview").classList.remove("hidden");
+ let c=document.getElementById("previewCanvas"),r=c.getBoundingClientRect();
+ c.width=r.width*devicePixelRatio;c.height=480*devicePixelRatio;
+ let oldCanvas=canvas,oldCtx=ctx;
+ canvas=c;ctx=c.getContext("2d");
+ ctx.setTransform(c.width/mapWidth,0,0,c.height/mapHeight,0,0);
+ drawCourse();
+ canvas=oldCanvas;ctx=oldCtx;
+}
+showHome();
+</script>
+</body>
+</html>
+
+
 
